@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Seyfi Bird - Premium Smooth Edition</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght=0,300;0,700;0,900;1,400&display=swap" rel="stylesheet">
+    <style>
+        body { margin: 0; overflow: hidden; background: #04060b; font-family: 'Montserrat', sans-serif; color: white; user-select: none; }
+        canvas { display: block; touch-action: none; position: absolute; top: 0; left: 0; will-change: transform; transform: translateZ(0); }
+        
+        /* Sinematik Premium Kenar Karartması */
+        #vignette {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle at center, rgba(0,0,0,0) 20%, rgba(4,6,11,0.4) 60%, rgba(0,0,0,0.85) 100%);
+            pointer-events: none; z-index: 2;
+            will-change: transform; transform: translateZ(0);
+        }
+
+        /* Splash Screen */
+        #splash-screen {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: #04060b; z-index: 100; display: flex; align-items: center; justify-content: center;
+            opacity: 1; transition: opacity 1.2s cubic-bezier(0.215, 0.610, 0.355, 1);
+        }
+        .splash-content { text-align: center; animation: unityFade 4.5s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards; }
+        .splash-text {
+            font-size: 44px; font-weight: 900; letter-spacing: 12px; color: #ffffff;
+            text-transform: uppercase; text-shadow: 0 0 40px rgba(255,255,255,0.3);
+        }
+        @keyframes unityFade {
+            0% { opacity: 0; transform: scale(0.93); letter-spacing: 4px; filter: blur(5px); }
+            25% { opacity: 1; transform: scale(1); letter-spacing: 12px; filter: blur(0); }
+            75% { opacity: 1; transform: scale(1); letter-spacing: 12px; filter: blur(0); }
+            100% { opacity: 0; transform: scale(1.05); letter-spacing: 16px; filter: blur(8px); }
+        }
+
+        /* Oyun UI Katmanı */
+        #ui-layer {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            display: none; flex-direction: column; align-items: center; justify-content: center;
+            background: rgba(4, 6, 11, 0.35); z-index: 10; 
+            backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+            transition: opacity 0.5s cubic-bezier(0.19, 1, 0.22, 1);
+            will-change: opacity; transform: translateZ(0);
+        }
+        
+        /* Geliştirilmiş Dinamik Menü Kartı */
+        .menu-card {
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.04) 0%, rgba(255, 255, 255, 0.01) 100%);
+            padding: 40px 45px; border-radius: 40px;
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            text-align: center; 
+            box-shadow: 0 50px 120px rgba(0,0,0,0.85), inset 0 1px 2px rgba(255,255,255,0.2);
+            max-width: 420px; width: 85%;
+            transform: translateY(40px); opacity: 0;
+            animation: cardIntro 0.9s cubic-bezier(0.19, 1, 0.22, 1) forwards;
+            will-change: transform, opacity;
+        }
+        @keyframes cardIntro {
+            0% { transform: translateY(50px) scale(0.95); opacity: 0; }
+            100% { transform: translateY(0) scale(1); opacity: 1; }
+        }
+
+        .title { 
+            font-size: 52px; margin-bottom: 8px; font-weight: 900; letter-spacing: -2px;
+            background: linear-gradient(135deg, #ffffff 0%, #9bc5b6 100%);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            animation: pulseTitle 5s cubic-bezier(0.445, 0.05, 0.55, 0.95) infinite alternate;
+        }
+        @keyframes pulseTitle {
+            0% { transform: scale(1); filter: brightness(1); }
+            100% { transform: scale(1.03); filter: brightness(1.1); }
+        }
+
+        #high-score { 
+            font-size: 12px; font-weight: 700; opacity: 0.6; margin-bottom: 25px; 
+            color: #a5b1b6; letter-spacing: 2.5px; text-transform: uppercase;
+        }
+
+        /* Çiftli Premium Ayar Paneli */
+        .controls-row {
+            display: flex; gap: 15px; width: 100%; margin: 0 auto 25px auto; box-sizing: border-box;
+        }
+
+        /* Ortak Neon Buton Tasarımı */
+        .premium-btn {
+            flex: 1; background: rgba(0, 168, 204, 0.02);
+            border: 1px solid rgba(0, 168, 204, 0.15);
+            padding: 16px 10px; border-radius: 22px;
+            color: #ffffff; cursor: pointer;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            transition: all 0.5s cubic-bezier(0.19, 1, 0.22, 1);
+            box-shadow: 0 0 15px rgba(0, 168, 204, 0.03);
+            will-change: transform, box-shadow, border-color, background;
+        }
+        
+        /* Tüm Butonlar İçin Hover/Parlama Efektleri */
+        .premium-btn:hover {
+            background: rgba(0, 168, 204, 0.06); 
+            border-color: rgba(0, 168, 204, 0.5);
+            transform: translateY(-4px); 
+            box-shadow: 0 15px 30px rgba(0, 168, 204, 0.2), inset 0 0 10px rgba(0, 168, 204, 0.1);
+        }
+        .premium-btn:active { transform: translateY(-1px); }
+
+        /* Yazı Parlamaları */
+        .btn-sub-title {
+            font-size: 8px; opacity: 0.6; letter-spacing: 1.5px; font-weight: 700; text-transform: uppercase; color: #a5b1b6;
+        }
+        .btn-main-text {
+            font-size: 13px; font-weight: 900; margin-top: 5px; color: #00f0ff; 
+            text-shadow: 0 0 10px rgba(0, 240, 255, 0.3); letter-spacing: 0.5px; transition: color 0.4s cubic-bezier(0.19, 1, 0.22, 1), text-shadow 0.4s;
+        }
+
+        /* Çalışma Modu Özel Renk Geçişi */
+        #diffBtn {
+            background: rgba(241, 196, 15, 0.01); border-color: rgba(241, 196, 15, 0.15);
+            box-shadow: 0 0 15px rgba(241, 196, 15, 0.03);
+        }
+        #diffBtn:hover {
+            background: rgba(241, 196, 15, 0.06); border-color: rgba(241, 196, 15, 0.5);
+            box-shadow: 0 15px 30px rgba(241, 196, 15, 0.2), inset 0 0 10px rgba(241, 196, 15, 0.1);
+        }
+        #diff-text {
+            color: #f1c40f; text-shadow: 0 0 10px rgba(241, 196, 15, 0.3);
+        }
+
+        /* Hızlanma Butonu Aktif Durumu */
+        .premium-btn.active {
+            background: rgba(0, 240, 255, 0.1) !important;
+            border-color: #00f0ff !important;
+            box-shadow: 0 0 35px rgba(0, 240, 255, 0.35), inset 0 0 15px rgba(0, 240, 255, 0.2) !important;
+        }
+        .premium-btn.active .btn-main-text {
+            text-shadow: 0 0 15px rgba(0, 240, 255, 0.7);
+        }
+
+        /* Karakter Kartları */
+        .char-select { display: flex; gap: 28px; margin: 20px 0 35px 0; justify-content: center; }
+        .char-card { 
+            background: rgba(0, 0, 0, 0.3); border-radius: 24px; cursor: pointer; 
+            border: 1px solid rgba(255,255,255,0.03); width: 96px; height: 96px; 
+            display: flex; align-items: center; justify-content: center; 
+            transition: all 0.6s cubic-bezier(0.19, 1, 0.22, 1);
+            will-change: transform, border-color, box-shadow;
+        }
+        .char-card:hover { 
+            transform: translateY(-6px) scale(1.06); border-color: rgba(255,255,255,0.18);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+        }
+        .char-card canvas { position: static; display: block; transition: transform 0.5s cubic-bezier(0.19, 1, 0.22, 1); will-change: transform; }
+        .char-card:hover canvas { transform: scale(1.1) rotate(3deg); }
+        
+        .char-card.selected { 
+            border-color: transparent; background: rgba(46, 204, 113, 0.04); 
+            box-shadow: 0 15px 40px rgba(46, 204, 113, 0.12), inset 0 0 0 2px rgba(46, 204, 113, 0.5);
+            animation: selectedPulse 2.5s infinite alternate cubic-bezier(0.445, 0.05, 0.55, 0.95);
+        }
+        @keyframes selectedPulse {
+            0% { transform: scale(1); box-shadow: 0 15px 30px rgba(46, 204, 113, 0.12), inset 0 0 0 2px rgba(46, 204, 113, 0.3); }
+            100% { transform: scale(1.03); box-shadow: 0 20px 45px rgba(46, 204, 113, 0.25), inset 0 0 0 2px rgba(46, 204, 113, 0.7); }
+        }
+
+        /* Alt Buton Grubu Kutusu */
+        .action-buttons-group {
+            display: flex; flex-direction: column; gap: 15px; width: 100%;
+        }
+
+        /* Parlayan Premium Başla Butonu */
+        .btn {
+            width: 100%; padding: 20px 0; font-size: 14px; font-weight: 700;
+            background: rgba(46, 204, 113, 0.02);
+            color: #ffffff; border: 1px solid rgba(46, 204, 113, 0.2); border-radius: 22px;
+            cursor: pointer; box-shadow: 0 0 15px rgba(46, 204, 113, 0.03);
+            text-transform: uppercase; letter-spacing: 2px;
+            opacity: 0; transform: scale(0.9);
+            animation: btnReveal 0.7s cubic-bezier(0.19, 1, 0.22, 1) forwards;
+            transition: all 0.5s cubic-bezier(0.19, 1, 0.22, 1);
+            text-shadow: 0 0 10px rgba(46, 204, 113, 0.3);
+            will-change: transform, background, border-color, box-shadow, letter-spacing;
+        }
+        @keyframes btnReveal {
+            0% { opacity: 0; transform: scale(0.88); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+        .btn:hover { 
+            transform: translateY(-4px); 
+            background: rgba(46, 204, 113, 0.06);
+            border-color: rgba(46, 204, 113, 0.5);
+            box-shadow: 0 15px 30px rgba(46, 204, 113, 0.25), inset 0 0 12px rgba(46, 204, 113, 0.15);
+            text-shadow: 0 0 15px rgba(46, 204, 113, 0.7);
+            letter-spacing: 2.5px;
+        }
+
+        /* Instagram Butonu - Ana Butonla Birebir Aynı Estetikte (Özel Instagram Magenta Neon) */
+        .instagram-btn {
+            width: 100%; padding: 20px 0; font-size: 14px; font-weight: 700;
+            background: rgba(225, 48, 108, 0.02);
+            color: #ffffff; border: 1px solid rgba(225, 48, 108, 0.2); border-radius: 22px;
+            cursor: pointer; box-shadow: 0 0 15px rgba(225, 48, 108, 0.03);
+            text-transform: uppercase; letter-spacing: 2px;
+            opacity: 0; transform: scale(0.9);
+            animation: btnReveal 0.7s cubic-bezier(0.19, 1, 0.22, 1) 0.1s forwards; /* Çok hafif gecikmeli açılış şıklığı */
+            transition: all 0.5s cubic-bezier(0.19, 1, 0.22, 1);
+            text-shadow: 0 0 10px rgba(225, 48, 108, 0.3);
+            will-change: transform, background, border-color, box-shadow, letter-spacing;
+        }
+        .instagram-btn:hover {
+            transform: translateY(-4px);
+            background: rgba(225, 48, 108, 0.06);
+            border-color: rgba(225, 48, 108, 0.5);
+            box-shadow: 0 15px 30px rgba(225, 48, 108, 0.25), inset 0 0 12px rgba(225, 48, 108, 0.15);
+            text-shadow: 0 0 15px rgba(225, 48, 108, 0.7);
+            letter-spacing: 2.5px;
+        }
+
+        /* Sinematik HUD Score */
+        #hud {
+            position: absolute; top: 50px; width: 100%; text-align: center;
+            font-size: 72px; font-weight: 900; display: none; z-index: 5;
+            text-shadow: 0 10px 30px rgba(0,0,0,0.5); pointer-events: none;
+            transition: transform 0.35s cubic-bezier(0.19, 1, 0.22, 1);
+            letter-spacing: -3px; color: #ffffff;
+            will-change: transform; transform: translateZ(0);
+        }
+    </style>
+</head>
+<body>
+
+    <div id="vignette"></div>
+
+    <div id="splash-screen">
+        <div class="splash-content">
+            <div class="splash-text">mirac.anaf</div>
+        </div>
+    </div>
+
+    <div id="hud">0</div>
+    <div id="ui-layer">
+        <div class="menu-card">
+            <div class="title" id="menu-title">Seyfi Bird</div>
+            <div id="high-score">EN İYİ SCORE: 0</div>
+            
+            <!-- Eşitlenmiş Premium Ayarlar Paneli -->
+            <div class="controls-row">
+                <div class="premium-btn" id="diffBtn" onclick="toggleDifficulty()">
+                    <span class="btn-sub-title">ÇALIŞMA MOODU</span>
+                    <span class="btn-main-text" id="diff-text">ÇALIŞ 1x</span>
+                </div>
+
+                <div class="premium-btn" id="guasBtn" onclick="toggleGuas()">
+                    <span class="btn-sub-title">HIZLANMA</span>
+                    <span class="btn-main-text" id="guas-status">KAPALI</span>
+                </div>
+            </div>
+
+            <div class="char-select">
+                <div class="char-card" id="card-seyfi" onclick="selectChar('seyfi')">
+                    <canvas id="previewSeyfi" width="96" height="96"></canvas>
+                </div>
+                <div class="char-card" id="card-karga" onclick="selectChar('karga')">
+                    <canvas id="previewKarga" width="96" height="96"></canvas>
+                </div>
+            </div>
+
+            <!-- Yenilenen Alt Buton Grubu -->
+            <div class="action-buttons-group">
+                <button class="btn" id="startBtn" onclick="startGame()" style="display:none;">ÇALIŞMAYA BAŞLA</button>
+                <button class="instagram-btn" id="instagramBtn" onclick="openInstagram()" style="display:none;">INSTAGRAM: @mirac.toplu_</button>
+            </div>
+        </div>
+    </div>
+    <canvas id="gameCanvas"></canvas>
+
+<script>
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d', { alpha: false, desynchronized: true });
+    const ui = document.getElementById('ui-layer');
+    const hud = document.getElementById('hud');
+    const splash = document.getElementById('splash-screen');
+    const highScoreEl = document.getElementById('high-score');
+    const startBtn = document.getElementById('startBtn');
+    const instagramBtn = document.getElementById('instagramBtn');
+    const diffText = document.getElementById('diff-text');
+    const diffBtn = document.getElementById('diffBtn');
+    const guasBtn = document.getElementById('guasBtn');
+    const guasStatus = document.getElementById('guas-status');
+    
+    const MAX_PARTICLES = 150;
+    let particlesPool = new Array(MAX_PARTICLES).fill(null).map(() => ({ x:0, y:0, vx:0, vy:0, radius:0, alpha:0, active:false, color:null, isDeath:false }));
+    
+    let trail = [];
+    let stars = [];
+    let teaLeaves = [];
+    let clouds = [];
+    let ambientPollens = []; 
+
+    let birdAngle = 0;
+    let targetScaleX = 1, targetScaleY = 1;
+    let currentScaleX = 1, currentScaleY = 1;
+    let shakeTimer = 0; 
+    let isDying = false; 
+    let timeTicker = 0; 
+    let cameraYOffset = 0;
+
+    let lastTime = performance.now();
+    let pipeSpawnTimer = 0;
+
+    const skyColors = [
+        { top: {r:36,g:113,b:163}, bottom: {r:93,g:173,b:226}, mountain: {r:21,g:67,b:96}, forest: {r:14,g:48,b:71}, hill: {r:34,g:153,b:84}, river: {r:46,g:134,b:193} }, 
+        { top: {r:175,g:58,b:3}, bottom: {r:210,g:105,b:30}, mountain: {r:90,g:30,b:8}, forest: {r:65,g:20,b:5}, hill: {r:115,g:50,b:12}, river: {r:150,g:50,b:15} },    
+        { top: {r:5,g:9,b:18}, bottom: {r:18,g:28,b:48}, mountain: {r:3,g:6,b:12}, forest: {r:2,g:4,b:8}, hill: {r:6,g:16,b:10}, river: {r:10,g:16,b:30} },       
+        { top: {r:76,g:35,b:92}, bottom: {r:155,g:79,b:104}, mountain: {r:46,g:18,b:58}, forest: {r:30,g:10,b:40}, hill: {r:30,g:68,b:43}, river: {r:68,g:30,b:85} }  
+    ];
+    let cachedColors = { topStr: "", bottomStr: "", mountainStr: "", forestStr: "", hillObj: {r:0,g:0,b:0}, cDark: "", cMedium: "", cLight: "", riverStr: "" };
+
+    function lerp(start, end, amt) {
+        return (1 - amt) * start + amt * end;
+    }
+
+    function generateStars() {
+        stars = [];
+        for (let i = 0; i < 35; i++) {
+            stars.push({
+                x: Math.random() * window.innerWidth, y: Math.random() * (window.innerHeight * 0.5),
+                size: Math.random() * 0.8 + 0.4, phase: Math.random() * Math.PI * 2
+            });
+        }
+    }
+
+    function generateAmbientPollens() {
+        ambientPollens = [];
+        for(let i = 0; i < 20; i++) {
+            ambientPollens.push({
+                x: Math.random() * window.innerWidth, y: Math.random() * window.innerHeight,
+                size: Math.random() * 1.5 + 0.8,
+                speedX: Math.random() * 20 + 10, speedY: Math.random() * 15 + 5,
+                phase: Math.random() * Math.PI * 2, freq: Math.random() * 0.002 + 0.001
+            });
+        }
+    }
+
+    function generateTeaLeaves() {
+        teaLeaves = [];
+        for (let i = 0; i < 12; i++) {
+            teaLeaves.push({
+                x: Math.random() * window.innerWidth, y: Math.random() * canvas.height,
+                size: Math.random() * 3 + 2, speedX: Math.random() * 1.2 + 0.4, speedY: Math.random() * 0.4 + 0.1,
+                angle: Math.random() * Math.PI, rotSpeed: Math.random() * 0.03 - 0.015, waveSpeed: Math.random() * 0.003 + 0.001
+            });
+        }
+    }
+
+    function generateClouds() {
+        clouds = [];
+        for (let i = 0; i < 4; i++) {
+            clouds.push({
+                x: Math.random() * window.innerWidth, y: Math.random() * (window.innerHeight * 0.3) + 50,
+                width: Math.random() * 120 + 100, height: Math.random() * 35 + 25, speed: Math.random() * 0.15 + 0.05
+            });
+        }
+    }
+
+    setTimeout(() => {
+        splash.style.opacity = '0';
+        setTimeout(() => {
+            splash.style.display = 'none';
+            ui.style.opacity = '1';
+            ui.style.display = 'flex';
+            drawPreviews();
+        }, 1200);
+    }, 4500);
+
+    function resize() {
+        canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+        generateStars(); generateTeaLeaves(); generateClouds(); generateAmbientPollens();
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    const soundStart = new Audio('basla.opus');
+    const soundScore = new Audio('gecis.opus');
+    const soundFail = new Audio('kaybetme.opus');
+
+    let difficultyIndex = 0;
+    const difficulties = [
+        { name: "ÇALIŞ 1x", speed: 270, rate: 1600 },
+        { name: "ÇALIŞ 2x", speed: 370, rate: 1300 },
+        { name: "ÇALIŞ 3x", speed: 490, rate: 950 },
+        { name: "DUVAR YUMRUKLAMA", speed: 690, rate: 680 }
+    ];
+
+    let guasActive = false;
+    let guasDynamicSpeed = 270;
+    let guasDynamicRate = 1600;
+
+    function toggleDifficulty() {
+        difficultyIndex = (difficultyIndex + 1) % difficulties.length;
+        diffText.innerText = difficulties[difficultyIndex].name;
+        
+        if (difficultyIndex === 3) {
+            diffBtn.style.boxShadow = "0 0 25px rgba(255, 71, 87, 0.35), inset 0 0 10px rgba(255, 71, 87, 0.2)";
+            diffBtn.style.borderColor = "rgba(255, 71, 87, 0.6)";
+            diffText.style.color = "#ff4757";
+            diffText.style.textShadow = "0 0 15px rgba(255, 71, 87, 0.8)";
+        } else {
+            diffBtn.style.boxShadow = "0 0 25px rgba(241, 196, 15, 0.25), inset 0 0 10px rgba(241, 196, 15, 0.15)";
+            diffBtn.style.borderColor = "rgba(241, 196, 15, 0.5)";
+            diffText.style.color = "#f1c40f";
+            diffText.style.textShadow = "0 0 10px rgba(241, 196, 15, 0.4)";
+        }
+    }
+
+    function toggleGuas() {
+        guasActive = !guasActive;
+        if(guasActive) {
+            guasBtn.classList.add('active');
+            guasStatus.innerText = "AKTİF";
+        } else {
+            guasBtn.classList.remove('active');
+            guasStatus.innerText = "KAPALI";
+        }
+    }
+
+    let gravity = 1000; 
+    let velocity = 0;
+    let birdY = canvas.height / 2;
+    let birdX = 90;
+    let pipeGap = 215; 
+    let pipes = [];
+    let score = 0;
+    let highScore = localStorage.getItem('artvinHouseScore') || 0;
+    let gameActive = false;
+    let selectedCharacter = 'seyfi';
+
+    let bgLayers = { mountains: 0, forest: 0, teaFields: 0, river: 0 };
+
+    function spawnFromPool(x, y, vx, vy, radius, alpha, color, isDeath) {
+        let p = particlesPool.find(item => !item.active);
+        if (!p) return;
+        p.x = x; p.y = y; p.vx = vx; p.vy = vy; p.radius = radius;
+        p.alpha = alpha; p.color = color; p.isDeath = isDeath; p.active = true;
+    }
+
+    function createJumpParticles(x, y) {
+        for (let i = 0; i < 5; i++) {
+            spawnFromPool(
+                x - 5, y + (Math.random() - 0.5) * 8,
+                -Math.random() * 120 - 90, (Math.random() - 0.5) * 90,
+                Math.random() * 2.5 + 1, 0.5, "rgba(255, 255, 255, 0.35)", false
+            );
+        }
+    }
+
+    function createScoreBurst() {
+        for (let i = 0; i < 15; i++) {
+            let greenTone = `hsl(${(Math.random() * 40 + 130) | 0}, 80%, 70%)`;
+            spawnFromPool(
+                (canvas.width >> 1) + (Math.random() - 0.5) * 100, 110 + (Math.random() - 0.5) * 40,
+                (Math.random() - 0.5) * 300, (Math.random() - 0.5) * 300,
+                Math.random() * 2.5 + 1, 0.85, greenTone, false
+            );
+        }
+    }
+
+    function createDeathParticles(x, y) {
+        for (let i = 0; i < 40; i++) {
+            let redTones = ["#ff1f4b", "#ff4757", "#ff003c", "#8b0000", "#b71c1c"];
+            let color = redTones[Math.floor(Math.random() * redTones.length)];
+            let angle = Math.random() * Math.PI * 2;
+            let speed = Math.random() * 400 + 150; 
+            let vx = Math.cos(angle) * speed;
+            let vy = Math.sin(angle) * speed - 100;
+
+            spawnFromPool(
+                x + (Math.random() - 0.5) * 15, y + (Math.random() - 0.5) * 15,
+                vx, vy,
+                Math.random() * 4.5 + 2, 1, color, true
+            );
+        }
+    }
+
+    function updateAndDrawParticles(dt) {
+        ctx.save();
+        for (let i = 0; i < MAX_PARTICLES; i++) {
+            let p = particlesPool[i];
+            if (!p.active) continue;
+
+            p.x += p.vx * dt; p.y += p.vy * dt;
+            if (p.isDeath) { 
+                p.vy += 650 * dt; 
+                p.alpha -= 0.9 * dt; 
+            } 
+            else { p.alpha -= 2.1 * dt; }
+
+            if (p.alpha <= 0) { p.active = false; continue; }
+
+            ctx.globalAlpha = p.alpha; ctx.fillStyle = p.color; ctx.beginPath();
+            ctx.arc(p.x, p.y + cameraYOffset, p.radius, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.restore();
+    }
+
+    function updateAndDrawClouds(dt) {
+        ctx.save();
+        let cloudGrad = ctx.createLinearGradient(0, 0, 0, canvas.height);
+        cloudGrad.addColorStop(0, cachedColors.topStr.replace("rgb", "rgba").replace(")", ", 0.2)"));
+        cloudGrad.addColorStop(1, cachedColors.bottomStr.replace("rgb", "rgba").replace(")", ", 0)"));
+        ctx.fillStyle = cloudGrad;
+        
+        let activeSpeed = guasActive ? guasDynamicSpeed : difficulties[difficultyIndex].speed;
+        let speedMult = gameActive && !isDying ? activeSpeed * 0.05 : 3.0;
+
+        clouds.forEach(c => {
+            c.x -= (c.speed * 60 + speedMult) * dt;
+            if (c.x + c.width < 0) {
+                c.x = canvas.width + 50; c.y = Math.random() * (canvas.height * 0.3) + 50;
+            }
+            ctx.beginPath(); ctx.ellipse(c.x, c.y + cameraYOffset * 0.2, c.width, c.height, 0, 0, Math.PI * 2); ctx.fill();
+        });
+        ctx.restore();
+    }
+
+    function updateAndDrawAmbientPollens(dt, progress) {
+        ctx.save();
+        let now = performance.now();
+        let isNight = progress > 0.45 && progress < 0.80;
+        ctx.fillStyle = isNight ? "rgba(241, 196, 15, 0.6)" : "rgba(255, 255, 255, 0.4)";
+        
+        let moveSpeed = gameActive && !isDying ? (guasActive ? guasDynamicSpeed : difficulties[difficultyIndex].speed) : 40;
+
+        ambientPollens.forEach(p => {
+            p.x -= (p.speedX + moveSpeed * 0.25) * dt;
+            p.y += Math.sin(now * p.freq + p.phase) * p.speedY * dt;
+
+            if(p.x < -10) { p.x = canvas.width + 10; p.y = Math.random() * canvas.height; }
+            if(p.y < -10 || p.y > canvas.height + 10) p.y = Math.random() * canvas.height;
+
+            let glow = Math.sin(now * 0.004 + p.phase) * 0.3 + 0.7;
+            ctx.globalAlpha = glow;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y + cameraYOffset * 0.5, p.size, 0, Math.PI * 2);
+            ctx.fill();
+        });
+        ctx.restore();
+    }
+
+    function updateAndDrawTeaLeaves(dt) {
+        ctx.save();
+        let hc = cachedColors.hillObj;
+        ctx.fillStyle = `rgba(${(hc.r * 1.15) | 0}, ${(hc.g * 1.25) | 0}, ${(hc.b * 1.15) | 0}, 0.38)`;
+        let activeSpeed = guasActive ? guasDynamicSpeed : difficulties[difficultyIndex].speed;
+        let currentSpeed = gameActive && !isDying ? activeSpeed : 70;
+        let now = performance.now();
+        
+        teaLeaves.forEach(leaf => {
+            leaf.x -= (leaf.speedX * 60 + currentSpeed * 0.18) * dt;
+            leaf.y += (leaf.speedY * 60 + Math.sin(now * leaf.waveSpeed + leaf.x * 0.008) * 15) * dt;
+            leaf.angle += leaf.rotSpeed * 60 * dt;
+
+            if (leaf.x < -30) { leaf.x = canvas.width + 30; leaf.y = Math.random() * canvas.height; }
+            if (leaf.y > canvas.height + 20) { leaf.y = -20; leaf.x = Math.random() * canvas.width; }
+
+            ctx.save(); ctx.translate(leaf.x, leaf.y + cameraYOffset * 0.6); ctx.rotate(leaf.angle);
+            ctx.beginPath(); ctx.ellipse(0, 0, leaf.size * 1.5, leaf.size * 0.7, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.restore();
+        });
+        ctx.restore();
+    }
+
+    function updateAndDrawTrail() {
+        if (gameActive && !isDying) {
+            trail.push({ x: birdX, y: birdY, angle: birdAngle, sx: currentScaleX, sy: currentScaleY });
+            if (trail.length > 5) trail.shift();
+        } else { trail = []; return; }
+
+        let len = trail.length;
+        for (let i = 0; i < len; i++) {
+            ctx.save(); ctx.globalAlpha = (i / len) * 0.08;
+            if (selectedCharacter === 'seyfi') drawSeyfiUltra(trail[i].x, trail[i].y + cameraYOffset, ctx, trail[i].angle, trail[i].sx, trail[i].sy);
+            else drawKarga(trail[i].x, trail[i].y + cameraYOffset, ctx, trail[i].angle, trail[i].sx, trail[i].sy);
+            ctx.restore();
+        }
+    }
+
+    function lerpColor(c1, c2, t) {
+        return {
+            r: (c1.r + (c2.r - c1.r) * t) | 0, g: (c1.g + (c2.g - c1.g) * t) | 0, b: (c1.b + (c2.b - c1.b) * t) | 0
+        };
+    }
+
+    function updateCycleColors(p) {
+        let idx = Math.floor(p * 4); let nextIdx = (idx + 1) % 4; let t = (p * 4) - idx;
+        let top = lerpColor(skyColors[idx].top, skyColors[nextIdx].top, t);
+        let bottom = lerpColor(skyColors[idx].bottom, skyColors[nextIdx].bottom, t);
+        let mountain = lerpColor(skyColors[idx].mountain, skyColors[nextIdx].mountain, t);
+        let forest = lerpColor(skyColors[idx].forest, skyColors[nextIdx].forest, t);
+        let hill = lerpColor(skyColors[idx].hill, skyColors[nextIdx].hill, t);
+        let river = lerpColor(skyColors[idx].river, skyColors[nextIdx].river, t);
+
+        cachedColors.topStr = `rgb(${top.r},${top.g},${top.b})`;
+        cachedColors.bottomStr = `rgb(${bottom.r},${bottom.g},${bottom.b})`;
+        cachedColors.mountainStr = `rgb(${mountain.r},${mountain.g},${mountain.b})`;
+        cachedColors.forestStr = `rgb(${forest.r},${forest.g},${forest.b})`;
+        cachedColors.riverStr = `rgb(${river.r},${river.g},${river.b})`;
+        
+        cachedColors.hillObj = hill;
+        cachedColors.cDark = `rgb(${(hill.r * 0.7) | 0}, ${(hill.g * 0.7) | 0}, ${(hill.b * 0.7) | 0})`;
+        cachedColors.cMedium = `rgb(${(hill.r * 0.85) | 0}, ${(hill.g * 0.85) | 0}, ${(hill.b * 0.85) | 0})`;
+        cachedColors.cLight = `rgb(${hill.r}, ${hill.g}, ${hill.b})`;
+    }
+
+    function drawArtvinBackground(dt, progress) {
+        let sky = ctx.createLinearGradient(0, 0, 0, canvas.height);
+        sky.addColorStop(0, cachedColors.topStr); sky.addColorStop(0.75, cachedColors.bottomStr);
+        ctx.fillStyle = sky; ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        let starAlpha = 0;
+        if (progress > 0.42 && progress < 0.83) { starAlpha = Math.sin(((progress - 0.42) / 0.41) * Math.PI); }
+        if (starAlpha > 0) {
+            ctx.save(); ctx.globalAlpha = starAlpha; let now = performance.now();
+            stars.forEach(s => {
+                let blink = Math.sin(now * 0.003 + s.phase) * 0.4 + 0.6; ctx.fillStyle = `rgba(255, 255, 255, ${blink})`;
+                ctx.beginPath(); ctx.arc(s.x, s.y + cameraYOffset * 0.1, s.size, 0, Math.PI * 2); ctx.fill();
+            });
+            ctx.restore();
+        }
+
+        ctx.save();
+        let angle = (progress * Math.PI * 2) - (Math.PI / 1.57);
+        let centerX = canvas.width >> 1; let centerY = canvas.height * 0.98; 
+        let radiusX = canvas.width * 0.43; let radiusY = canvas.height * 0.58;
+        let sunX = centerX + Math.cos(angle) * radiusX; let sunY = centerY + Math.sin(angle) * radiusY;
+        let moonX = centerX + Math.cos(angle + Math.PI) * radiusX; let moonY = centerY + Math.sin(angle + Math.PI) * radiusY;
+
+        if (sunY < canvas.height) { ctx.fillStyle = "#f1c40f"; ctx.beginPath(); ctx.arc(sunX, sunY + cameraYOffset * 0.15, 32, 0, Math.PI * 2); ctx.fill(); }
+        if (moonY < canvas.height) {
+            ctx.save(); ctx.fillStyle = "#f5f6fa"; ctx.beginPath(); ctx.arc(moonX, moonY + cameraYOffset * 0.15, 22, 0, Math.PI * 2); ctx.fill();
+            ctx.globalCompositeOperation = 'destination-out'; ctx.beginPath(); ctx.arc(moonX - 5, moonY + cameraYOffset * 0.15 - 3, 20, 0, Math.PI * 2); ctx.fill();
+            ctx.restore();
+        }
+        ctx.restore();
+
+        updateAndDrawClouds(dt);
+
+        let activeSpeed = guasActive ? guasDynamicSpeed : difficulties[difficultyIndex].speed;
+        let moveSpeed = (gameActive && !isDying) ? activeSpeed : 50;
+
+        // LAYER 1: Uzak Dağlar
+        bgLayers.mountains -= moveSpeed * 0.05 * dt;
+        if (bgLayers.mountains <= -canvas.width) bgLayers.mountains = 0;
+        ctx.fillStyle = cachedColors.mountainStr;
+        let halfW = canvas.width >> 1;
+        for (let i = 0; i < 2; i++) {
+            let x = bgLayers.mountains + (i * canvas.width);
+            ctx.beginPath(); ctx.moveTo(x - 50, canvas.height); ctx.lineTo(x + halfW, canvas.height - 420 + cameraYOffset * 0.25); ctx.lineTo(x + canvas.width + 50, canvas.height); ctx.fill();
+            
+            drawWindTurbine(x + halfW, canvas.height - 420 + cameraYOffset * 0.25);
+            drawWindTurbine(x + halfW - 120, canvas.height - 390 + cameraYOffset * 0.25);
+        }
+
+        // LAYER 2: Macahel Sisi
+        ctx.save();
+        let fogGlow = Math.sin(performance.now() * 0.001) * 0.08 + 0.15;
+        let fogGrad = ctx.createLinearGradient(0, canvas.height - 380, 0, canvas.height - 200);
+        fogGrad.addColorStop(0, "rgba(255,255,255,0)");
+        fogGrad.addColorStop(0.5, `rgba(220, 235, 245, ${fogGlow})`);
+        fogGrad.addColorStop(1, "rgba(255,255,255,0)");
+        ctx.fillStyle = fogGrad;
+        ctx.fillRect(0, canvas.height - 380 + cameraYOffset * 0.3, canvas.width, 180);
+        ctx.restore();
+
+        // LAYER 3: Karadeniz Orman Katmanı
+        bgLayers.forest -= moveSpeed * 0.15 * dt;
+        if (bgLayers.forest <= -canvas.width) bgLayers.forest = 0;
+        ctx.fillStyle = cachedColors.forestStr;
+        for (let i = 0; i < 2; i++) {
+            let xOffset = bgLayers.forest + (i * canvas.width);
+            ctx.beginPath();
+            ctx.moveTo(xOffset, canvas.height);
+            for (let fx = 0; fx <= canvas.width; fx += 45) {
+                let h = 260 + Math.sin(fx * 0.05) * 20 + (fx % 3 === 0 ? 15 : -10);
+                ctx.lineTo(xOffset + fx, canvas.height - h + cameraYOffset * 0.4);
+                ctx.lineTo(xOffset + fx + 22, canvas.height - h - 30 + cameraYOffset * 0.4);
+                ctx.lineTo(xOffset + fx + 45, canvas.height - h + cameraYOffset * 0.4);
+            }
+            ctx.lineTo(xOffset + canvas.width, canvas.height);
+            ctx.fill();
+        }
+
+        // LAYER 4: Çay Tarlaları ve Evler
+        bgLayers.teaFields -= moveSpeed * 0.32 * dt;
+        if (bgLayers.teaFields <= -canvas.width) bgLayers.teaFields = 0;
+
+        for (let i = 0; i < 2; i++) {
+            let xOffset = bgLayers.teaFields + (i * canvas.width);
+            
+            ctx.fillStyle = cachedColors.cDark; ctx.beginPath(); ctx.moveTo(xOffset, canvas.height);
+            ctx.quadraticCurveTo(xOffset + canvas.width * 0.2, canvas.height - 310 + cameraYOffset * 0.5, xOffset + canvas.width * 0.5, canvas.height - 250 + cameraYOffset * 0.5);
+            ctx.quadraticCurveTo(xOffset + canvas.width * 0.8, canvas.height - 330 + cameraYOffset * 0.5, xOffset + canvas.width, canvas.height); ctx.fill();
+            drawHouseModel1(xOffset + canvas.width * 0.16, canvas.height - 215 + cameraYOffset * 0.5, progress);
+
+            ctx.fillStyle = cachedColors.cMedium; ctx.beginPath(); ctx.moveTo(xOffset, canvas.height);
+            ctx.quadraticCurveTo(xOffset + canvas.width * 0.35, canvas.height - 220 + cameraYOffset * 0.55, xOffset + canvas.width * 0.65, canvas.height - 260 + cameraYOffset * 0.55);
+            ctx.quadraticCurveTo(xOffset + canvas.width * 0.85, canvas.height - 190 + cameraYOffset * 0.55, xOffset + canvas.width, canvas.height); ctx.fill();
+            drawHouseModel2(xOffset + canvas.width * 0.44, canvas.height - 200 + cameraYOffset * 0.55, progress);
+            drawHouseModel3(xOffset + canvas.width * 0.84, canvas.height - 170 + cameraYOffset * 0.55, progress);
+
+            ctx.fillStyle = cachedColors.cLight; ctx.beginPath(); ctx.moveTo(xOffset, canvas.height);
+            ctx.quadraticCurveTo(xOffset + canvas.width * 0.25, canvas.height - 165 + cameraYOffset * 0.6, xOffset + canvas.width * 0.55, canvas.height - 145 + cameraYOffset * 0.6);
+            ctx.quadraticCurveTo(xOffset + canvas.width * 0.8, canvas.height - 175 + cameraYOffset * 0.6, xOffset + canvas.width, canvas.height); ctx.fill();
+            drawHouseModel4(xOffset + canvas.width * 0.24, canvas.height - 150 + cameraYOffset * 0.6, progress);
+        }
+
+        updateAndDrawTeaLeaves(dt);
+        updateAndDrawAmbientPollens(dt, progress);
+
+        // LAYER 5: Çoruh Nehri
+        bgLayers.river -= moveSpeed * 0.75 * dt;
+        if (bgLayers.river <= -canvas.width) bgLayers.river = 0;
+        ctx.fillStyle = cachedColors.riverStr; ctx.fillRect(0, canvas.height - 40, canvas.width, 40);
+        let nowRiver = performance.now() / 180;
+        ctx.strokeStyle = "rgba(255,255,255,0.12)"; ctx.lineWidth = 2;
+        for (let i = 0; i < 2; i++) {
+            let x = bgLayers.river + (i * canvas.width); ctx.beginPath();
+            for(let sx = 0; sx < canvas.width; sx += 60) {
+                ctx.lineTo(x + sx, canvas.height - 33 + Math.sin(nowRiver + sx * 0.02) * 3.5 + cameraYOffset * 0.9);
+            }
+            ctx.stroke();
+        }
+    }
+
+    function drawWindTurbine(tx, ty) {
+        ctx.save(); ctx.strokeStyle = "rgba(255, 255, 255, 0.15)"; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(tx, ty - 45); ctx.stroke();
+        ctx.translate(tx, ty - 45);
+        let rot = (performance.now() * 0.0012); ctx.rotate(rot);
+        for(let i = 0; i < 3; i++) {
+            ctx.rotate((Math.PI * 2) / 3);
+            ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(0, -18); ctx.stroke();
+        }
+        ctx.restore();
+    }
+
+    function drawHouseModel1(x, y, progress) {
+        ctx.fillStyle = "#5d4037"; ctx.fillRect(x, y, 42, 26); 
+        ctx.fillStyle = "#b71c1c"; ctx.beginPath(); ctx.moveTo(x - 6, y); ctx.lineTo(x + 21, y - 20); ctx.lineTo(x + 48, y); ctx.fill(); drawWindowLight(x + 16, y + 6, 10, 10, progress);
+    }
+    function drawHouseModel2(x, y, progress) {
+        ctx.fillStyle = "#757575"; ctx.fillRect(x, y, 52, 36); 
+        ctx.fillStyle = "#37474f"; ctx.beginPath(); ctx.moveTo(x - 4, y); ctx.lineTo(x + 26, y - 24); ctx.lineTo(x + 56, y); ctx.fill(); drawWindowLight(x + 8, y + 10, 10, 10, progress); drawWindowLight(x + 34, y + 10, 10, 10, progress);
+    }
+    function drawHouseModel3(x, y, progress) {
+        ctx.fillStyle = "#8d6e63"; ctx.fillRect(x, y, 32, 38); 
+        ctx.fillStyle = "#d84315"; ctx.beginPath(); ctx.moveTo(x - 10, y + 8); ctx.lineTo(x + 16, y - 28); ctx.lineTo(x + 42, y + 8); ctx.fill(); drawWindowLight(x + 11, y + 12, 10, 10, progress);
+    }
+    function drawHouseModel4(x, y, progress) {
+        ctx.fillStyle = "#f5f5f5"; ctx.fillRect(x, y, 58, 36);
+        ctx.fillStyle = "#795548"; ctx.beginPath(); ctx.moveTo(x - 6, y); ctx.lineTo(x + 29, y - 22); ctx.lineTo(x + 64, y); ctx.fill(); drawWindowLight(x + 8, y + 8, 11, 9, progress); drawWindowLight(x + 38, y + 8, 11, 9, progress);
+    }
+
+    function drawWindowLight(wx, wy, w, h, progress) {
+        let windowAlpha = 0; if (progress > 0.44 && progress < 0.82) { windowAlpha = Math.sin(((progress - 0.44) / 0.38) * Math.PI); }
+        ctx.fillStyle = "#212f3d"; ctx.fillRect(wx, wy, w, h);
+        if (windowAlpha > 0) { ctx.save(); ctx.globalAlpha = windowAlpha; ctx.fillStyle = "#fbc02d"; ctx.fillRect(wx, wy, w, h); ctx.restore(); }
+    }
+
+    function drawSeyfiUltra(x, y, targetCtx = ctx, angle = birdAngle, sx = currentScaleX, sy = currentScaleY) {
+        const s = 0.36; targetCtx.save(); targetCtx.translate(x, y);
+        targetCtx.rotate(angle); 
+        if(targetCtx === ctx) { targetCtx.scale(sx, sy); }
+        targetCtx.fillStyle = "#2d3e33"; targetCtx.fillRect(-35*s, -25*s, 70*s, 80*s);
+        targetCtx.fillStyle = "#34493d"; targetCtx.fillRect(-30*s, -20*s, 60*s, 70*s);
+        targetCtx.fillStyle = "#ffdbac"; targetCtx.fillRect(-12*s, -62*s, 24*s, 38*s);
+        targetCtx.fillStyle = "#121212"; targetCtx.fillRect(-15*s, -68*s, 30*s, 16*s);
+        targetCtx.fillStyle = "#d4a780"; targetCtx.fillRect(-55*s, -48*s, 65*s, 20*s); 
+        targetCtx.fillStyle = "#ffdbac"; targetCtx.fillRect(-20*s, -58*s, 75*s, 20*s);
+        targetCtx.fillStyle = "#0a0a0a"; targetCtx.fillRect(-35*s, 55*s, 70*s, 40*s);
+        targetCtx.restore();
+    }
+
+    function drawKarga(x, y, targetCtx = ctx, angle = birdAngle, sx = currentScaleX, sy = currentScaleY) {
+        targetCtx.save(); targetCtx.translate(x, y);
+        targetCtx.rotate(angle); 
+        if(targetCtx === ctx) { targetCtx.scale(sx, sy); }
+        targetCtx.fillStyle = "#000000"; targetCtx.beginPath(); targetCtx.ellipse(0, 0, 19, 15, 0, 0, Math.PI * 2); targetCtx.fill();
+        let wingMove = isDying ? 0 : Math.sin(performance.now() / 45) * 4.5;
+        targetCtx.fillStyle = "#1c1c1c"; targetCtx.beginPath(); targetCtx.ellipse(-8, wingMove, 11, 8, 0, 0, Math.PI * 2); targetCtx.fill();
+        targetCtx.fillStyle = "white"; targetCtx.beginPath(); targetCtx.arc(9, -5, 5.5, 0, Math.PI * 2); targetCtx.fill();
+        targetCtx.fillStyle = "black"; targetCtx.beginPath(); targetCtx.arc(11, -5, 2.5, 0, Math.PI * 2); targetCtx.fill();
+        targetCtx.fillStyle = "#f39c12"; targetCtx.beginPath(); targetCtx.moveTo(15, -2); targetCtx.lineTo(27, 2); targetCtx.lineTo(15, 5); targetCtx.fill();
+        targetCtx.restore();
+    }
+
+    function drawMakas(x, y, height, isTop, spawnTime) {
+        ctx.save(); let sX = x + 30; let sY = isTop ? height * 0.6 : canvas.height - (height * 0.6); let maxH = Math.max(height * 0.85, 120);
+        let radialShadow = ctx.createRadialGradient(sX, sY + cameraYOffset, 10, sX, sY + cameraYOffset, maxH);
+        radialShadow.addColorStop(0, "rgba(0, 0, 0, 0.15)"); radialShadow.addColorStop(1, "rgba(0, 0, 0, 0)"); 
+        ctx.fillStyle = radialShadow; ctx.beginPath(); ctx.arc(sX, sY + cameraYOffset, maxH, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+
+        ctx.save(); ctx.translate(x + 30, isTop ? cameraYOffset : canvas.height + cameraYOffset);
+        if (!isTop) ctx.scale(1, -1);
+        
+        let age = performance.now() - spawnTime; let introStretch = 1;
+        if(age < 400) { 
+            let progress = age / 400;
+            let bounce = Math.sin(progress * Math.PI * 1.5) * (1 - progress) * 0.12;
+            introStretch = 1 + bounce;
+        }
+        ctx.scale(1, introStretch);
+
+        const mScale = 1.25; ctx.strokeStyle = "#1a1a1a"; ctx.lineWidth = 14;
+        ctx.beginPath(); ctx.arc(-20 * mScale, 16, 17 * mScale, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.arc(20 * mScale, 16, 17 * mScale, 0, Math.PI * 2); ctx.stroke();
+        ctx.fillStyle = "#1a1a1a"; ctx.beginPath(); ctx.moveTo(-34 * mScale, 20); ctx.lineTo(-8, 62); ctx.lineTo(8, 62); ctx.lineTo(34 * mScale, 20); ctx.fill();
+        
+        let bladeGradLeft = ctx.createLinearGradient(-40 * mScale, 60, 0, 60); bladeGradLeft.addColorStop(0, "#7f8c8d"); bladeGradLeft.addColorStop(0.5, "#bdc3c7"); bladeGradLeft.addColorStop(1, "#ecf0f1"); 
+        let bladeGradRight = ctx.createLinearGradient(0, 60, 40 * mScale, 60); bladeGradRight.addColorStop(0, "#bdc3c7"); bladeGradRight.addColorStop(1, "#7f8c8d");
+
+        ctx.fillStyle = bladeGradLeft; ctx.beginPath(); ctx.moveTo(-4, 58); ctx.lineTo(-42 * mScale, height); ctx.lineTo(-2, height - 8); ctx.fill();
+        ctx.fillStyle = bladeGradRight; ctx.beginPath(); ctx.moveTo(4, 58); ctx.lineTo(42 * mScale, height); ctx.lineTo(2, height - 8); ctx.fill();
+        ctx.fillStyle = "#f1c40f"; ctx.beginPath(); ctx.arc(0, 68, 7, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+    }
+
+    function startGame() {
+        soundStart.play().catch(()=>{}); 
+        ui.style.opacity = '0';
+        setTimeout(() => { if(gameActive) ui.style.display = 'none'; }, 500);
+
+        gameActive = true; isDying = false; hud.style.display = 'block';
+        birdY = canvas.height / 2; velocity = 0; pipes = []; score = 0; hud.innerText = "0";
+        
+        guasDynamicSpeed = difficulties[difficultyIndex].speed;
+        guasDynamicRate = difficulties[difficultyIndex].rate;
+
+        particlesPool.forEach(p => p.active = false);
+        trail.length = 0; birdAngle = 0; currentScaleX = 1; currentScaleY = 1; shakeTimer = 0; cameraYOffset = 0;
+        pipeSpawnTimer = 0;
+        generateStars(); generateTeaLeaves(); generateClouds(); generateAmbientPollens();
+        lastTime = performance.now();
+    }
+
+    function openInstagram() {
+        window.open("https://www.instagram.com/mirac.toplu_?igsh=MTRzN3pqMDZibWE1cA==", "_blank");
+    }
+
+    function hitObstacle() {
+        if (isDying) return;
+        isDying = true; shakeTimer = 25; 
+        soundFail.play().catch(()=>{});
+        velocity = -240; 
+        createDeathParticles(birdX, birdY); 
+    }
+
+    function gameOver() {
+        gameActive = false; isDying = false; trail.length = 0;
+        if(score > highScore) { highScore = score; localStorage.setItem('artvinHouseScore', highScore); }
+        
+        ui.style.display = 'flex'; ui.offsetHeight; ui.style.opacity = '1';
+        highScoreEl.innerText = "EN İYİ SCORE: " + highScore;
+        document.getElementById('menu-title').innerText = "DUVAR KIRILDI";
+        document.getElementById('startBtn').innerText = "YENİDEN BAŞLA";
+        
+        const card = document.querySelector('.menu-card');
+        card.style.animation = 'none'; card.offsetHeight; 
+        card.style.animation = 'cardIntro 0.6s cubic-bezier(0.19, 1, 0.22, 1) forwards';
+        
+        drawPreviews();
+    }
+
+    function triggerScoreAnimation() {
+        hud.style.transform = "scale(1.3) rotate(-3deg)"; 
+        createScoreBurst(); 
+        setTimeout(() => { hud.style.transform = "scale(1) rotate(0deg)"; }, 250);
+
+        if(guasActive) {
+            guasDynamicSpeed += 25; 
+            guasDynamicRate = Math.max(700, guasDynamicRate - 65); 
+        }
+    }
+
+    function update(timestamp) {
+        let dt = (timestamp - lastTime) / 1000;
+        if (dt > 0.1) dt = 0.1; 
+        lastTime = timestamp;
+
+        ctx.save();
+        if (shakeTimer > 0) {
+            let dx = (Math.random() - 0.5) * shakeTimer * 0.8; let dy = (Math.random() - 0.5) * shakeTimer * 0.8;
+            ctx.translate(dx, dy); shakeTimer--;
+        }
+
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        
+        if (gameActive && !isDying) {
+            let targetCamY = (canvas.height / 2 - birdY) * 0.18;
+            cameraYOffset = lerp(cameraYOffset, targetCamY, 1 - Math.exp(-9 * dt));
+        } else {
+            cameraYOffset = lerp(cameraYOffset, 0, 1 - Math.exp(-5 * dt));
+        }
+
+        timeTicker += 0.0036 * dt; let currentProgress = timeTicker % 1; 
+        updateCycleColors(currentProgress);
+        drawArtvinBackground(dt, currentProgress);
+        
+        if (gameActive) {
+            velocity += gravity * dt; birdY += velocity * dt;
+            
+            if (!isDying) {
+                let targetAngle = velocity * 0.0003;
+                if (velocity < 0) targetAngle = -0.22;
+                birdAngle = lerp(birdAngle, targetAngle, 1 - Math.exp(-11 * dt));
+                
+                currentScaleX = lerp(currentScaleX, targetScaleX, 1 - Math.exp(-13 * dt));
+                currentScaleY = lerp(currentScaleY, targetScaleY, 1 - Math.exp(-13 * dt));
+                if (Math.abs(currentScaleX - 1) < 0.01) { targetScaleX = 1; targetScaleY = 1; }
+                updateAndDrawTrail();
+
+                pipeSpawnTimer += dt * 1000;
+                let currentRate = guasActive ? guasDynamicRate : difficulties[difficultyIndex].rate;
+                if (pipeSpawnTimer >= currentRate) {
+                    let minH = 110; let space = canvas.height - pipeGap - (minH * 2);
+                    let topH = (Math.random() * space + minH) * 1;
+                    pipes.push({ x: canvas.width, top: topH | 0, spawnTime: performance.now() });
+                    pipeSpawnTimer = 0;
+                }
+            } else { 
+                birdAngle += 28 * dt; 
+                currentScaleX = 1; 
+                currentScaleY = 1; 
+            }
+
+            if(selectedCharacter === 'seyfi') drawSeyfiUltra(birdX, birdY + cameraYOffset);
+            else drawKarga(birdX, birdY + cameraYOffset);
+
+            updateAndDrawParticles(dt);
+
+            let currentSpeed = guasActive ? guasDynamicSpeed : difficulties[difficultyIndex].speed;
+            for (let i = 0; i < pipes.length; i++) {
+                let pipe = pipes[i];
+                if (!isDying) pipe.x -= currentSpeed * dt;
+                
+                drawMakas(pipe.x, 0, pipe.top, true, pipe.spawnTime);
+                drawMakas(pipe.x, 0, canvas.height - (pipe.top + pipeGap), false, pipe.spawnTime);
+                
+                if (!isDying && birdX + 14 > pipe.x && birdX - 14 < pipe.x + 56) {
+                    if (birdY - 14 < pipe.top || birdY + 14 > pipe.top + pipeGap) hitObstacle();
+                }
+            }
+
+            if (!isDying && pipes.length > 0 && pipes[0].x < -100) { 
+                pipes.shift(); score++; hud.innerText = score; 
+                triggerScoreAnimation(); soundScore.play().catch(()=>{}); 
+            }
+
+            if (birdY > canvas.height + 40 || birdY < -80) {
+                if (!isDying && birdY > canvas.height + 40) { hitObstacle(); }
+                gameOver();
+            }
+        } else {
+            let hoverY = (canvas.height / 2) + Math.sin(performance.now() * 0.0025) * 15;
+            birdAngle = Math.sin(performance.now() * 0.0012) * 0.04; currentScaleX = 1; currentScaleY = 1;
+
+            if(selectedCharacter === 'seyfi') drawSeyfiUltra(birdX, hoverY + cameraYOffset);
+            else drawKarga(birdX, hoverY + cameraYOffset);
+            updateAndDrawParticles(dt);
+        }
+        
+        ctx.restore(); requestAnimationFrame(update);
+    }
+
+    function drawPreviews() {
+        const sCanvas = document.getElementById('previewSeyfi'); const kCanvas = document.getElementById('previewKarga');
+        if(!sCanvas || !kCanvas) return;
+        const sCtx = sCanvas.getContext('2d'); const kCtx = kCanvas.getContext('2d');
+        sCtx.clearRect(0, 0, 96, 96); kCtx.clearRect(0, 0, 96, 96);
+        drawSeyfiUltra(48, 48, sCtx, 0, 1, 1); drawKarga(48, 48, kCtx, 0, 1, 1);
+    }
+
+    function selectChar(char) {
+        selectedCharacter = char;
+        document.querySelectorAll('.char-card').forEach(c => c.classList.remove('selected'));
+        const targetCard = document.getElementById('card-' + char);
+        if(targetCard) targetCard.classList.add('selected');
+        startBtn.style.display = 'inline-block';
+        instagramBtn.style.display = 'inline-block'; // Karakter seçilince Instagram butonu da görünür
+    }
+
+    window.addEventListener('pointerdown', (e) => { 
+        if(gameActive && !isDying) { 
+            velocity = -370; currentScaleX = 0.82; currentScaleY = 1.28; targetScaleX = 1; targetScaleY = 1;
+            createJumpParticles(birdX, birdY); e.preventDefault(); 
+        } 
+    });
+    
+    window.onload = () => { requestAnimationFrame(update); highScoreEl.innerText = "EN İYİ SCORE: " + highScore; };
+</script>
+</body>
+</html>
